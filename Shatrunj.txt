@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Chess Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f0f0f0;
+    }
+
+    #board {
+      width: 480px;
+      height: 480px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border: 2px solid #333;
+    }
+
+    .square {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      cursor: pointer;
+    }
+
+    .light {
+      background: #f0d9b5;
+    }
+
+    .dark {
+      background: #b58863;
+    }
+
+    .selected {
+      outline: 3px solid yellow;
+    }
+
+    h2 {
+      position: absolute;
+      top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2 id="status">White's Turn</h2>
+  <div id="board"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.0.0/chess.min.js"></script>
+  <script>
+    const board = document.getElementById('board');
+    const status = document.getElementById('status');
+    const game = new Chess();
+
+    const unicodePieces = {
+      p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚',
+      P: '♙', R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔'
+    };
+
+    let selectedSquare = null;
+
+    function renderBoard() {
+      board.innerHTML = '';
+      const position = game.board();
+
+      for (let row = 7; row >= 0; row--) {
+        for (let col = 0; col < 8; col++) {
+          const square = document.createElement('div');
+          const squareColor = (row + col) % 2 === 0 ? 'light' : 'dark';
+          square.className = `square ${squareColor}`;
+          square.dataset.square = 'abcdefgh'[col] + (row + 1);
+
+          const piece = position[row][col];
+          if (piece) {
+            square.textContent = unicodePieces[piece.color === 'w' ? piece.type.toUpperCase() : piece.type];
+          }
+
+          if (selectedSquare === square.dataset.square) {
+            square.classList.add('selected');
+          }
+
+          square.addEventListener('click', onSquareClick);
+          board.appendChild(square);
+        }
+      }
+
+      if (game.game_over()) {
+        if (game.in_checkmate()) {
+          status.textContent = `Checkmate! ${game.turn() === 'w' ? 'Black' : 'White'} wins.`;
+        } else {
+          status.textContent = 'Game over. Draw!';
+        }
+      } else {
+        status.textContent = `${game.turn() === 'w' ? "White" : "Black"}'s Turn`;
+      }
+    }
+
+    function onSquareClick(e) {
+      const square = e.currentTarget.dataset.square;
+
+      if (!selectedSquare) {
+        const moves = game.moves({ square, verbose: true });
+        if (moves.length > 0) {
+          selectedSquare = square;
+          renderBoard();
+        }
+      } else {
+        const move = game.move({ from: selectedSquare, to: square });
+        selectedSquare = null;
+        if (move) {
+          renderBoard();
+        } else {
+          renderBoard();
+        }
+      }
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
